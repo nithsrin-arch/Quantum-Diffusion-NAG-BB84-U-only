@@ -14,3 +14,6 @@ env/
 bb84_data/
 runs/
 *.pt
+
+# local git bundle artifact
+bb84_changes.bundle

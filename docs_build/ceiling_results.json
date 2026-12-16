@@ -1,0 +1,72 @@
+{
+  "amplitude_damping_helstrom": {
+    "0.05": {
+      "paper_F_AE": 0.82,
+      "su4_F_AE": 0.8415,
+      "su4_qber": 0.1485,
+      "su8_F_AE": 0.8415,
+      "su8_qber": 0.1485
+    },
+    "0.1": {
+      "paper_F_AE": 0.8,
+      "su4_F_AE": 0.8276,
+      "su4_qber": 0.1508,
+      "su8_F_AE": 0.8276,
+      "su8_qber": 0.1508
+    },
+    "0.15": {
+      "paper_F_AE": 0.775,
+      "su4_F_AE": 0.8118,
+      "su4_qber": 0.1536,
+      "su8_F_AE": 0.8118,
+      "su8_qber": 0.1536
+    },
+    "0.2": {
+      "paper_F_AE": 0.744,
+      "su4_F_AE": 0.7939,
+      "su4_qber": 0.1571,
+      "su8_F_AE": 0.7939,
+      "su8_qber": 0.1571
+    }
+  },
+  "holevo_ceiling": {
+    "0.06": {
+      "h_Q_envelope": 0.3274,
+      "su4_chi": 0.3505,
+      "su4_qber": 0.0949,
+      "su8_chi": 0.5006,
+      "su8_qber": 0.1102
+    },
+    "0.08": {
+      "h_Q_envelope": 0.4022,
+      "su4_chi": 0.3807,
+      "su4_qber": 0.1103,
+      "su8_chi": 0.5477,
+      "su8_qber": 0.1265
+    },
+    "0.11": {
+      "h_Q_envelope": 0.4999,
+      "su4_chi": 0.4586,
+      "su4_qber": 0.1473,
+      "su8_chi": 0.6134,
+      "su8_qber": 0.1514
+    }
+  },
+  "helstrom_reach": {
+    "0.06": {
+      "envelope": 0.7375,
+      "su4_F_AE": 0.7786,
+      "su4_qber": 0.0848
+    },
+    "0.08": {
+      "envelope": 0.7713,
+      "su4_F_AE": 0.8026,
+      "su4_qber": 0.1019
+    },
+    "0.11": {
+      "envelope": 0.8129,
+      "su4_F_AE": 0.8346,
+      "su4_qber": 0.1285
+    }
+  }
+}
