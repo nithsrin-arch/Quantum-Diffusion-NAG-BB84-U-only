@@ -1,0 +1,41 @@
+{
+  "num_qubits": 4,
+  "terms": [
+    {
+      "coefficient": -2.0,
+      "pauli": "XXII"
+    },
+    {
+      "coefficient": 0.2,
+      "pauli": "YYII"
+    },
+    {
+      "coefficient": 4.0000000000000053,
+      "pauli": "ZZII"
+    },
+    {
+      "coefficient": -2.0,
+      "pauli": "IXXI"
+    },
+    {
+      "coefficient": 0.2,
+      "pauli": "IYYI"
+    },
+    {
+      "coefficient": 4.0000000000000053,
+      "pauli": "IZZI"
+    },
+    {
+      "coefficient": -2.0,
+      "pauli": "IIXX"
+    },
+    {
+      "coefficient": 0.2,
+      "pauli": "IIYY"
+    },
+    {
+      "coefficient": 4.0000000000000053,
+      "pauli": "IIZZ"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Generate a compact, low-energy variational circuit",
+  "hamiltonian_equation": "-1.052373245772859 II + 0.39793742484318045 ZI - 0.39793742484318045 IZ - 0.01128010425623538 ZZ + 0.18093119978423156 XX",
+  "num_qubits": 2,
+  "guidance_terms": {
+    "predictor_guidance_scale": 0.03,
+    "gate_error_guidance_scale": 0.0,
+    "cfg_scale": 1.5
+  }
+}

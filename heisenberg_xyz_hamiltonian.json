@@ -1,0 +1,17 @@
+{
+  "family": "HeisenbergXYZ",
+  "num_qubits": 4,
+  "qubits": [0, 1, 2, 3],
+  "boundary_condition": "open",
+  "terms": [
+    {"coefficient": -2.1, "pauli": "XXII"},
+    {"coefficient": 0.4, "pauli": "YYII"},
+    {"coefficient": 3.0, "pauli": "ZZII"},
+    {"coefficient": -2.1, "pauli": "IXXI"},
+    {"coefficient": 0.4, "pauli": "IYYI"},
+    {"coefficient": 3.0, "pauli": "IZZI"},
+    {"coefficient": -2.1, "pauli": "IIXX"},
+    {"coefficient": 0.4, "pauli": "IIYY"},
+    {"coefficient": 3.0, "pauli": "IIZZ"}
+  ]
+}
