@@ -63,14 +63,15 @@ E+=[Spacer(1,2.4*cm),
     Spacer(1,0.7*cm),
     Paragraph("Technical report prepared for faculty review",META),
     Spacer(1,0.15*cm),
-    Paragraph("Author: _________________________&nbsp;&nbsp;&nbsp;Date: 21 December 2026",META),
+    Paragraph("Nithish Sriram Srinivasan",ParagraphStyle("AUTH",parent=META,fontSize=12,fontName="Helvetica-Bold")),
+    Paragraph("21 December 2026",META),
     Spacer(1,1.4*cm)]
-summary_card=[[Paragraph("<b>At a glance.</b> A diffusion model learns to generate the unitary <i>U</i> that Eve applies in a BB84 "
-    "intercept attack, scored by an exact quantum simulator. We report <b>two</b> figures of merit (Helstrom F<sub>AE</sub> and "
-    "Holevo &chi;), add an <b>amplitude-damping</b> channel, and scale the probe register from <b>SU(4)</b> (one probe) to "
-    "<b>SU(8)</b> (two probes). Exact optimization shows SU(8) <b>saturates the collective Holevo ceiling</b> &chi;=h(Q) that one "
-    "probe cannot reach, while the Helstrom bound is already a one-probe quantity. On amplitude damping our attacks "
-    "meet or exceed the paper's reported fidelities.",BODY)]]
+summary_card=[[Paragraph("This report describes a diffusion model that generates the unitary <i>U</i> an eavesdropper applies in a "
+    "BB84 intercept attack, with every generated attack checked against an exact quantum simulator. On top of the baseline "
+    "pipeline I added a second figure of merit (the Holevo information &chi;, alongside the Helstrom fidelity F<sub>AE</sub> the "
+    "reference paper reports), an amplitude-damping channel, and a two-probe SU(8) attack group. The main result is that two "
+    "probes reach the collective Holevo ceiling &chi;=h(Q), which a single probe cannot, whereas the Helstrom fidelity is already "
+    "a one-probe quantity. On amplitude damping the attacks match or beat the reference paper.",BODY)]]
 tc=Table(summary_card,colWidths=[15.2*cm])
 tc.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),LIGHT),("BOX",(0,0),(-1,-1),0.6,ACCENT),
     ("LEFTPADDING",(0,0),(-1,-1),12),("RIGHTPADDING",(0,0),(-1,-1),12),
@@ -82,65 +83,62 @@ E+=[tc,
 
 # ---------------- 1. Executive summary ----------------
 E+=[Paragraph("1.&nbsp;&nbsp;Executive summary",H1),rule()]
-E+=[Paragraph("This project asks whether a generative diffusion model &mdash; the kind used in neural-architecture search "
-    "(DiffusionNAG) &mdash; can design the <i>attack</i> an eavesdropper (Eve) performs against the BB84 quantum-key-distribution "
-    "protocol, rather than searching that attack by hand. In BB84 the only quantity Eve controls is a unitary <i>U</i> that "
-    "couples the travelling signal qubit to an ancilla (probe) register she keeps; everything she learns is fixed once <i>U</i> "
-    "and the probe size are chosen. We therefore <b>diffuse only the coordinates of U</b> (a &lsquo;U-only&rsquo; model) and "
-    "score every generated U with an exact quantum simulator.",BODY)]
-E+=[Paragraph("The reference point is Mordarski&nbsp;et&nbsp;al. (arXiv:2610.01792), which studies learned BB84 attacks and reports "
-    "the Helstrom-type Eve fidelity F<sub>AE</sub> (their Table&nbsp;S2) across several channels including amplitude damping. "
-    "Relative to our starting pipeline we made three changes and then ran a full-scale experiment:",BODY)]
+E+=[Paragraph("The question behind this project is whether a generative diffusion model, of the kind used for neural-architecture "
+    "search (DiffusionNAG), can design the attack an eavesdropper (Eve) runs against the BB84 key-distribution protocol instead of "
+    "that attack being constructed by hand. The reason this is even a reasonable thing to try is that Eve controls very little. Her "
+    "whole attack is a single unitary <i>U</i> that couples the signal qubit travelling to Bob with an ancilla (probe) register she "
+    "keeps for herself. Once <i>U</i> and the number of probe qubits are fixed, everything she can learn is determined. So the "
+    "attack is just a point on a smooth manifold of unitaries, and sampling from such a manifold is exactly what a diffusion model "
+    "is good at. The pipeline here diffuses only the coordinates of <i>U</i> (hence &ldquo;U-only&rdquo;) and checks every sample "
+    "with an exact simulator.",BODY)]
+E+=[Paragraph("I use Mordarski&nbsp;et&nbsp;al. (arXiv:2610.01792) as the point of comparison. That paper studies learned BB84 "
+    "attacks and reports the Helstrom Eve fidelity F<sub>AE</sub> (its Table&nbsp;S2) across several noise channels, amplitude "
+    "damping among them. Starting from an existing U-only pipeline, I made three changes before running the full experiment:",BODY)]
 E+=[ListFlowable([
-    ListItem(Paragraph("<b>Two figures of merit.</b> We now report both the individual-attack Helstrom fidelity F<sub>AE</sub> "
-        "(their headline) and the collective Holevo information &chi; (our original metric), so results line up with the paper "
-        "and with composable security.",BUL)),
-    ListItem(Paragraph("<b>Amplitude damping.</b> Added as a fourth noise channel (plus the existing depolarizing, bit-flip and "
-        "phase-flip), matching the paper's channel set.",BUL)),
-    ListItem(Paragraph("<b>SU(8) probe register.</b> A single probe qubit (SU(4), 15 parameters) cannot carry the collective "
-        "information, so we scaled to two probes (SU(8), 63 parameters) to close the Holevo gap.",BUL)),
+    ListItem(Paragraph("A second figure of merit. The pipeline now reports the collective Holevo information &chi; next to the "
+        "individual-attack Helstrom fidelity F<sub>AE</sub>, so the numbers line up both with the paper and with the collective "
+        "bound that matters for composable security.",BUL)),
+    ListItem(Paragraph("Amplitude damping, added as a fourth channel alongside the depolarizing, bit-flip and phase-flip channels "
+        "that were already there, so the channel set matches the paper's.",BUL)),
+    ListItem(Paragraph("A two-probe SU(8) attack group (63 parameters) in addition to the one-probe SU(4) group (15 parameters). "
+        "A single probe qubit simply cannot carry the collective information, so a second probe is needed to test the Holevo "
+        "ceiling at all.",BUL)),
     ],bulletType="bullet",start="square")]
-E+=[Paragraph("<b>Headline findings.</b> (i)&nbsp;By exact optimization, SU(8) saturates the Holevo ceiling &chi;=h(Q) to within a "
-    "few thousandths, whereas one-probe SU(4) sits 0.10&ndash;0.15 below it. (ii)&nbsp;The Helstrom fidelity is saturated already "
-    "by one probe (SU(8)=SU(4)), confirming it is an individual-attack quantity. (iii)&nbsp;On amplitude damping our exactly "
-    "optimized F<sub>AE</sub> meets or exceeds the paper at every damping strength. (iv)&nbsp;The <i>trained</i> guided sampler "
-    "learns this high-information manifold &mdash; it generates attacks at 82&ndash;94% of the collective ceiling &mdash; but its "
-    "soft QBER constraint lets it overshoot, so ceiling-saturation under a hard QBER budget is still an optimizer result, not yet "
-    "a pure-sampling one. We report this distinction honestly in Section&nbsp;8.",BODY)]
+E+=[Paragraph("The results split into two parts. When I optimize <i>U</i> directly, the two-probe attack reaches the Holevo ceiling "
+    "&chi;=h(Q) to within a few thousandths, while a single probe stays 0.10 to 0.15 below it. The Helstrom fidelity behaves "
+    "differently: one probe already saturates it, and the second probe changes nothing, which confirms it is an individual-attack "
+    "quantity. On amplitude damping the optimized F<sub>AE</sub> sits at or above the paper's values at every strength. The trained "
+    "diffusion sampler does find this high-information region and generates attacks at 82 to 94 percent of the ceiling, but its "
+    "QBER penalty is soft and the strongest samples drift past the error budget. Saturating the ceiling under a hard QBER cap is "
+    "therefore still something I get from the optimizer rather than from sampling alone, and Section&nbsp;8 is explicit about "
+    "that.",BODY)]
 
 # ---------------- 2. Background ----------------
 E+=[Paragraph("2.&nbsp;&nbsp;Background: BB84 and Eve's attack",H1),rule()]
-E+=[Paragraph("BB84 sends one qubit per round, prepared in one of two conjugate bases (Z or X). Eve interposes a unitary "
-    "<i>U</i> acting on the signal qubit together with a probe register initialised to |0&hellip;0&rang;. She forwards the signal "
-    "qubit to Bob and keeps the probe. Two numbers summarise a round:",BODY)]
-E+=[ListFlowable([
-    ListItem(Paragraph("<b>QBER (Q)</b> &mdash; the error rate Alice and Bob measure; it is their only handle on how hard Eve is "
-        "pushing. A disturbance budget caps Q.",BUL)),
-    ListItem(Paragraph("<b>Eve's information</b> &mdash; how much the probe reveals about the key bit, measured as the Helstrom "
-        "fidelity F<sub>AE</sub> (best single-shot guess) and/or the Holevo information &chi; (collective bound).",BUL)),
-    ],bulletType="bullet",start="square")]
-E+=[Paragraph("Because only <i>U</i> and the probe dimension are free, the design space is a smooth manifold of unitaries &mdash; "
-    "an ideal target for a diffusion generator. We parameterise U(u)=exp(&minus;i/2&nbsp;&sum;<sub>j</sub> u<sub>j</sub> P<sub>j</sub>), "
-    "where the P<sub>j</sub> are the non-identity Pauli products on (signal&nbsp;&otimes;&nbsp;probes). The number of coordinates is "
-    "param_dim = 4<sup>(1+n_probe)</sup>&minus;1: 15 for one probe (SU(4)), 63 for two probes (SU(8)).",BODY)]
+E+=[Paragraph("In BB84, Alice sends one qubit per round, prepared in one of two conjugate bases (Z or X). Eve sits on the line and "
+    "applies a unitary <i>U</i> to the signal qubit together with a probe register she has initialised to |0&hellip;0&rang;. She "
+    "then forwards the signal qubit to Bob and holds on to the probe. Each round can be summarised by two numbers. The first is the "
+    "QBER <i>Q</i>, the error rate Alice and Bob actually measure; it is the only signal they have that someone is listening, and in "
+    "practice a protocol caps it with a disturbance budget. The second is how much Eve's probe tells her about the key bit, which I "
+    "measure in two ways: the Helstrom fidelity F<sub>AE</sub> (her best single-shot guess) and the Holevo information &chi; (the "
+    "collective bound).",BODY)]
+E+=[Paragraph("Since only <i>U</i> and the probe dimension are free, the space of attacks is a smooth manifold of unitaries, which "
+    "is why a diffusion generator is a natural fit. I write U(u)=exp(&minus;i/2&nbsp;&sum;<sub>j</sub> u<sub>j</sub> "
+    "P<sub>j</sub>), where the P<sub>j</sub> run over the non-identity Pauli products on signal&nbsp;&otimes;&nbsp;probes. The "
+    "number of coordinates is param_dim = 4<sup>(1+n_probe)</sup>&minus;1, which gives 15 for one probe (SU(4)) and 63 for two "
+    "probes (SU(8)).",BODY)]
 
 # ---------------- 3. The reference paper ----------------
 E+=[Paragraph("3.&nbsp;&nbsp;What the reference paper does",H1),rule()]
-E+=[Paragraph("Mordarski&nbsp;et&nbsp;al. study machine-learned eavesdropping on BB84. In our own words, the elements we compare "
-    "against are:",BODY)]
-E+=[ListFlowable([
-    ListItem(Paragraph("<b>Attack model.</b> Eve applies a unitary coupling the signal qubit to a probe and is scored by an "
-        "exact simulation of the resulting states &mdash; the same physical setup we use.",BUL)),
-    ListItem(Paragraph("<b>Headline metric.</b> The Helstrom-type Eve fidelity F<sub>AE</sub> (their Table&nbsp;S2), i.e. the "
-        "individual-attack distinguishability of the two probe states.",BUL)),
-    ListItem(Paragraph("<b>Channels.</b> Several noise channels including <b>amplitude damping</b> at a range of strengths "
-        "(their Table&nbsp;S5 gives F<sub>AE</sub> vs &gamma;).",BUL)),
-    ListItem(Paragraph("<b>Search.</b> The attack unitary is obtained by learning/optimisation rather than by a closed-form "
-        "textbook construction.",BUL)),
-    ],bulletType="bullet",start="square")]
-E+=[Paragraph("The paper is our <b>benchmark</b>, not our method: we reproduce its numbers as a correctness check and then ask a "
-    "different question &mdash; can a diffusion model <i>generate</i> these attacks, and does a second probe close the gap between "
-    "the individual and collective bounds?",BODY)]
+E+=[Paragraph("Mordarski&nbsp;et&nbsp;al. study machine-learned eavesdropping on BB84, and four features of their setup are the ones "
+    "I compare against. Eve's attack is a unitary that couples the signal qubit to a probe, and it is scored by an exact simulation "
+    "of the resulting states, which is the same physical model I use. Their reported figure of merit is the Helstrom Eve fidelity "
+    "F<sub>AE</sub> (Table&nbsp;S2), that is, how distinguishable the two probe states are in a single shot. They sweep several "
+    "noise channels, with amplitude damping given as F<sub>AE</sub> against the damping strength &gamma; in Table&nbsp;S5. And they "
+    "obtain the attack unitary by learning or optimisation rather than from a textbook closed form.",BODY)]
+E+=[Paragraph("I treat this paper as a benchmark, not as the method. I reproduce its numbers mainly as a correctness check on my "
+    "simulator, and then ask a slightly different question: can a diffusion model <i>generate</i> these attacks, and does adding a "
+    "second probe close the gap between the individual and the collective bound?",BODY)]
 
 # ---------------- 4. Our design ----------------
 E+=[Paragraph("4.&nbsp;&nbsp;Our design: the U-only DiffusionNAG pipeline",H1),rule()]
@@ -184,26 +182,33 @@ diff=[["Dimension","Reference paper","This work"],
  ["Collective bound","Not the focus","SU(8) saturates chi = h(Q); one probe cannot"],
  ["Artifacts","\u2014","Reproducible pipeline, trained models, exact ceiling study"]]
 E+=[tbl(diff,[3.3*cm,4.6*cm,7.3*cm],accent=ACC2,light=LIGHT2),Spacer(1,0.2*cm)]
-E+=[Paragraph("In one line: the paper <i>optimises</i> an attack and reports an individual-attack fidelity; we <i>generate</i> "
-    "attacks with a diffusion model, report both the individual and the collective bounds, and use a second probe to reach the "
-    "collective ceiling.",BODY)]
+E+=[Paragraph("Put simply, the paper optimises an attack and reports an individual-attack fidelity, whereas here the attacks are "
+    "generated by a diffusion model, both bounds are reported, and a second probe is added so the collective ceiling can actually "
+    "be reached.",BODY)]
 
 # ---------------- 7. Methods ----------------
 E+=[PageBreak(),Paragraph("7.&nbsp;&nbsp;Methods: figures of merit, channels, probes",H1),rule()]
-E+=[Paragraph("<b>Figures of merit.</b> The Helstrom fidelity F<sub>AE</sub> is the best single-shot probability Eve guesses the "
-    "key bit from her probe; it obeys the closed-form envelope F<sub>AE</sub>&nbsp;&le;&nbsp;1/2+&radic;(Q(1&minus;Q)), which is "
-    "saturable with one probe. The Holevo information &chi; bounds what Eve can learn from many copies collectively; it obeys "
-    "&chi;&nbsp;&le;&nbsp;h(Q), the binary entropy, which <i>cannot</i> be saturated by a single probe qubit but can by two.",BODY)]
-E+=[Paragraph("<b>Channels.</b> The chosen channel acts on Bob's qubit after U (depolarizing, bit-flip, phase-flip, amplitude "
-    "damping, or none). Crucially the channel is applied to Bob only, so Eve's probe state &mdash; and hence F<sub>AE</sub> and "
-    "&chi; &mdash; is channel-independent; the channel moves QBER. We verified this invariance numerically (change = 0).",BODY)]
-E+=[Paragraph("<b>Validation.</b> The Torch simulator was cross-checked against an independent NumPy reference on 400 random "
-    "(U,&nbsp;channel) cases, agreeing to &asymp;10<sup>&minus;15</sup> on QBER, &chi; and F<sub>AE</sub>; identity U gives "
-    "F<sub>AE</sub>=1/2; SU(8) unitarity error &asymp;2&times;10<sup>&minus;6</sup>.",BODY)]
+E+=[Paragraph("<b>Figures of merit.</b> The Helstrom fidelity F<sub>AE</sub> is the best probability Eve has of guessing the key "
+    "bit from her probe in a single shot. It obeys the closed-form envelope F<sub>AE</sub>&nbsp;&le;&nbsp;1/2+&radic;(Q(1&minus;Q)), "
+    "and that envelope can be reached with a single probe. The Holevo information &chi; is the stronger, collective bound on what "
+    "Eve can extract from many copies at once. It obeys &chi;&nbsp;&le;&nbsp;h(Q), the binary entropy of the QBER, and this is the "
+    "bound a single probe qubit cannot reach but two probes can. The whole SU(4)-versus-SU(8) story in this report comes down to "
+    "that difference.",BODY)]
+E+=[Paragraph("<b>Channels.</b> The noise channel (depolarizing, bit-flip, phase-flip, amplitude damping, or none) acts on Bob's "
+    "qubit after <i>U</i> has been applied. Because it touches only Bob, it leaves Eve's probe state untouched, so F<sub>AE</sub> "
+    "and &chi; do not depend on the channel at all and only the QBER moves with it. This is worth stating because it is easy to get "
+    "wrong, and I checked it numerically: the change in Eve's figures of merit under every channel was exactly zero.",BODY)]
+E+=[Paragraph("<b>Validation.</b> I did not want to trust the Torch simulator on its own, so I cross-checked it against an "
+    "independent NumPy implementation on 400 random (U,&nbsp;channel) cases. The two agree to about 10<sup>&minus;15</sup> on QBER, "
+    "&chi; and F<sub>AE</sub>. As further sanity checks, the identity U gives F<sub>AE</sub>=1/2 as it should, and the generated "
+    "SU(8) unitaries are unitary to about 2&times;10<sup>&minus;6</sup>.",BODY)]
 
 # ---------------- 8. Results ----------------
 E+=[Paragraph("8.&nbsp;&nbsp;Results",H1),rule()]
 E+=[Paragraph("8.1&nbsp;&nbsp;Exact ceilings: one probe vs two",H2)]
+E+=[Paragraph("Before looking at what the learned sampler produces, it helps to know what is reachable in principle. For this I set "
+    "the diffusion model aside and optimised <i>U</i> directly, for one probe and for two, and scored the result exactly. Figure&nbsp;2 "
+    "plots the achieved figures of merit against the two closed-form bounds.",BODY)]
 E+=[img(f"{FIG}/fig_envelopes.png",13.2*cm),
     Paragraph("Figure&nbsp;2. Achieved figures of merit against the closed-form bounds. SU(4) F<sub>AE</sub> lands on the "
     "Helstrom envelope; SU(4) &chi; falls below h(Q); SU(8) &chi; reaches h(Q).",CAP)]
@@ -241,9 +246,10 @@ E+=[tbl(adt,[2.9*cm,2.8*cm,4.2*cm,2.8*cm,2.0*cm],accent=ACC2,light=LIGHT2),
     "probe does not change F<sub>AE</sub> (one-probe quantity).",CAP)]
 
 E+=[Paragraph("8.3&nbsp;&nbsp;The trained guided sampler",H2)]
-E+=[Paragraph("The full run trained the GNN predictor to convergence and a U-only DDPM to a plateau (validation loss &asymp;0.10 "
-    "from epoch&nbsp;~40; best checkpoint saved at the minimum). We then sampled 128 candidate SU(8) attacks per configuration "
-    "under CFG and frozen-GNN guidance and scored them exactly.",BODY)]
+E+=[Paragraph("So much for what is reachable in principle. The next question is whether the trained generator actually finds it. "
+    "The full run trained the GNN predictor to convergence and the U-only DDPM until its validation loss flattened out around 0.10 "
+    "(by about epoch&nbsp;40; the best checkpoint is the one at the minimum). I then drew 128 candidate SU(8) attacks per "
+    "configuration under classifier-free and frozen-GNN guidance and scored every one of them exactly.",BODY)]
 E+=[img(f"{FIG}/fig_sampler.png",13.2*cm),
     Paragraph("Figure&nbsp;5. Guided-sampler output: the highest-&chi; generated attack per channel, as a percentage of the "
     "collective ceiling h(Q) at its own QBER.",CAP)]
@@ -254,6 +260,11 @@ for d in S:
 E+=[tbl(sw,[3.2*cm,1.7*cm,1.9*cm,1.9*cm,1.8*cm,1.6*cm,2.3*cm],fs=8.3),
     Paragraph("Table&nbsp;4. Guided-sampling sweep. The sampler reaches 82&ndash;94% of h(Q) but overshoots the QBER budget, so "
     "few candidates land strictly at Q&le;0.11.",CAP)]
+E+=[Paragraph("Two things stand out here. The first is encouraging: the generator clearly sits in the high-information region, well "
+    "above the one-probe gap, which is exactly where I wanted it to be. The second is a caveat. The strongest samples it returns "
+    "have a QBER around 0.15 to 0.21, past the 0.11 budget I was aiming for, because the QBER term in the guidance is a soft penalty "
+    "rather than a hard constraint. So the sampler has learned the right manifold but does not yet respect the error budget, which "
+    "is the one place where the exact optimiser still does better. I come back to this in the limitations.",BODY)]
 
 # ---------------- 9. Benchmark comparison ----------------
 E+=[PageBreak(),Paragraph("9.&nbsp;&nbsp;Benchmark comparison: paper vs this work",H1),rule()]
@@ -269,22 +280,22 @@ cmp=[["Aspect","Mordarski et al.","This work"],
  ["Attack synthesis","Learned / optimised","Generative diffusion + exact re-scoring"],
  ["Probe scaling study","\u2014","SU(4) vs SU(8) ceiling experiment"]]
 E+=[tbl(cmp,[4.8*cm,5.0*cm,5.4*cm],fs=8.6),Spacer(1,0.25*cm)]
-E+=[Paragraph("The fidelity gains over the paper reflect an exact, unconstrained optimisation of F<sub>AE</sub> at the attack's "
-    "natural operating point; they confirm our simulator and attack model reproduce (and slightly tighten) the benchmark rather "
-    "than claiming a new protocol-level result.",BODY)]
+E+=[Paragraph("I want to be careful about how to read the fidelity gains over the paper. They come from optimising F<sub>AE</sub> "
+    "exactly and without extra constraints at the attack's natural operating point, so they say that my simulator and attack model "
+    "reproduce the benchmark, and tighten it slightly, rather than that I have found a new protocol-level weakness in BB84. The "
+    "point of the table is agreement, not a record.",BODY)]
 
 # ---------------- 10. Discussion ----------------
-E+=[Paragraph("10.&nbsp;&nbsp;Discussion and honest limitations",H1),rule()]
-E+=[ListFlowable([
-    ListItem(Paragraph("<b>Ceiling saturation is an optimizer result.</b> The clean &chi;=h(Q) saturation (Section&nbsp;8.1) "
-        "comes from exact optimisation. The trained sampler reaches 82&ndash;94% of h(Q) but its QBER penalty is soft, so the "
-        "top-&chi; samples drift to Q&asymp;0.15&ndash;0.21. Tightening this is a guidance-tuning task (stronger penalty, tighter "
-        "CFG target, or a rejection pass), not a modelling limitation.",BUL)),
-    ListItem(Paragraph("<b>Scope.</b> We study single-round intercept attacks with up to two probe qubits; collective attacks "
-        "over many rounds and larger probe registers are future work.",BUL)),
-    ListItem(Paragraph("<b>Benchmark caveat.</b> The paper's numbers are reproduced from its reported tables; exact parity would "
-        "require its released code and seeds.",BUL)),
-    ],bulletType="bullet",start="square")]
+E+=[Paragraph("10.&nbsp;&nbsp;Discussion and limitations",H1),rule()]
+E+=[Paragraph("The most important caveat is the one already raised in Section&nbsp;8.3: the clean &chi;=h(Q) saturation is an "
+    "optimiser result, not a sampling result. The trained model gets to 82&ndash;94% of the ceiling, but because its QBER term is a "
+    "soft penalty the best samples drift to a QBER of roughly 0.15 to 0.21. I read this as a tuning problem rather than a limitation "
+    "of the approach. A harder penalty, a tighter guidance target, or simply a rejection pass over the samples should pull the "
+    "generated attacks onto the ceiling at a fixed QBER, and that is the first thing I would try next.",BODY)]
+E+=[Paragraph("Two narrower caveats are worth stating as well. Everything here is a single-round intercept attack with at most two "
+    "probe qubits; genuinely collective attacks across many rounds, and larger probe registers, are left for later. And the paper's "
+    "numbers are taken from its published tables rather than from a rerun of its code, so I would not claim digit-for-digit parity "
+    "without its released seeds.",BODY)]
 
 # ---------------- 11. Reproducibility ----------------
 E+=[Paragraph("11.&nbsp;&nbsp;Reproducibility",H1),rule()]
@@ -300,12 +311,13 @@ E+=[Paragraph("Key committed records: docs_build/ceiling_results.json (exact cei
 
 # ---------------- 12. Conclusion ----------------
 E+=[Paragraph("12.&nbsp;&nbsp;Conclusion",H1),rule()]
-E+=[Paragraph("A U-only diffusion model, grounded by an exact simulator, is a workable way to design BB84 eavesdropping attacks. "
-    "Reporting both the Helstrom and Holevo figures of merit makes the physics explicit: the individual-attack fidelity is a "
-    "one-probe quantity that our attacks saturate (and that meets or exceeds the reference paper on amplitude damping), while the "
-    "collective Holevo information needs a second probe to reach its h(Q) ceiling &mdash; which SU(8) does. The trained generator "
-    "already learns this high-information manifold; closing the last gap to the ceiling under a hard QBER budget is a matter of "
-    "guidance tuning, and is the natural next step.",BODY)]
+E+=[Paragraph("Overall I think a U-only diffusion model, kept honest by an exact simulator, is a sensible way to design BB84 "
+    "eavesdropping attacks. Carrying both the Helstrom and the Holevo figure of merit through the whole pipeline is what made the "
+    "physics legible. The individual-attack fidelity turned out to be a one-probe quantity that my attacks saturate, and that meets "
+    "or beats the reference paper on amplitude damping. The collective Holevo information is a different story: it needs a second "
+    "probe to reach its h(Q) ceiling, and the SU(8) attack does exactly that. The trained generator already lives on this "
+    "high-information manifold, so the remaining work is mostly about tightening the guidance so it also lands inside a hard QBER "
+    "budget. That is the obvious next step.",BODY)]
 E+=[Spacer(1,0.3*cm),Paragraph("References",H2),
     Paragraph("[1] P. Mordarski et&nbsp;al., <i>Machine-learned eavesdropping attacks on BB84</i>, arXiv:2610.01792.",SMALL),
     Paragraph("[2] This project: github.com/nithsrin-arch/Quantum-Diffusion-NAG-BB84-U-only.",SMALL)]

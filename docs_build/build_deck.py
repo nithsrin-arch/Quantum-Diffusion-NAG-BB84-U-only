@@ -114,8 +114,9 @@ txt(s,Inches(0.9),Inches(4.1),Inches(11.5),Inches(2.2),
       ("two figures of merit (Helstrom F_AE + Holevo chi), amplitude damping, and SU(8) two-probe scaling.",{"size":18,"color":LIGHT})],
      [("Key result:  ",{"size":18,"bold":True,"color":GREEN if False else RGBColor(0x6f,0xcf,0x97)}),
       ("SU(8) saturates the collective Holevo ceiling that one probe cannot reach.",{"size":18,"color":LIGHT})]],sp_after=10)
-txt(s,Inches(0.9),Inches(6.5),Inches(11.5),Inches(0.6),
-    [[("Technical report prepared for faculty review  \u00b7  21 December 2026",{"size":13,"color":GREY})]])
+txt(s,Inches(0.9),Inches(6.45),Inches(11.5),Inches(0.7),
+    [[("Nithish Sriram Srinivasan",{"size":15,"bold":True,"color":LIGHT})],
+     [("Technical report prepared for faculty review  \u00b7  21 December 2026",{"size":12,"color":GREY})]],sp_after=2)
 
 # ============================================================ 2. PROBLEM
 s=slide(); header(s,2,"The problem: BB84 and Eve's attack"); foot(s)
