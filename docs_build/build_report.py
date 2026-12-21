@@ -19,10 +19,12 @@ INK=colors.HexColor("#1b1b2f"); ACCENT=colors.HexColor("#4b3f9e")
 ACC2=colors.HexColor("#c1440e"); GREEN=colors.HexColor("#1b7a4b")
 GREY=colors.HexColor("#8a8a99"); LIGHT=colors.HexColor("#eceaf6")
 LIGHT2=colors.HexColor("#f6ece6")
+# Section headings are monochrome (user request); tables, callouts and figures keep color.
+HEADING=colors.HexColor("#1a1a1a")
 
 ss=getSampleStyleSheet()
-H1=ParagraphStyle("H1",parent=ss["Heading1"],textColor=ACCENT,fontSize=16,spaceBefore=14,spaceAfter=8,fontName="Helvetica-Bold")
-H2=ParagraphStyle("H2",parent=ss["Heading2"],textColor=INK,fontSize=12.5,spaceBefore=10,spaceAfter=5,fontName="Helvetica-Bold")
+H1=ParagraphStyle("H1",parent=ss["Heading1"],textColor=HEADING,fontSize=16,spaceBefore=14,spaceAfter=8,fontName="Helvetica-Bold")
+H2=ParagraphStyle("H2",parent=ss["Heading2"],textColor=HEADING,fontSize=12.5,spaceBefore=10,spaceAfter=5,fontName="Helvetica-Bold")
 BODY=ParagraphStyle("BODY",parent=ss["BodyText"],fontSize=10,leading=14.5,alignment=TA_JUSTIFY,textColor=INK,spaceAfter=6)
 BUL=ParagraphStyle("BUL",parent=BODY,leftIndent=10,spaceAfter=3)
 CAP=ParagraphStyle("CAP",parent=ss["BodyText"],fontSize=8.5,leading=11,alignment=TA_CENTER,textColor=GREY,spaceBefore=3,spaceAfter=10)
@@ -220,10 +222,10 @@ for k in hc:
                 f"{r['su8_chi']:.4f} @ {r['su8_qber']:.3f}",f"{h2(r['su8_qber']):.3f}"])
 E+=[tbl(hol,[2.2*cm,3.5*cm,2.9*cm,3.5*cm,2.9*cm]),
     Paragraph("Table&nbsp;1. Holevo information vs the collective ceiling h(Q), evaluated at each attack's achieved QBER. "
-    "SU(8) matches h(Q) to a few thousandths; SU(4) trails by 0.10&ndash;0.15.",CAP)]
+    "SU(8) matches h(Q) to a few thousandths; SU(4) trails by 0.10 to 0.15.",CAP)]
 E+=[img(f"{FIG}/fig_holevo_bars.png",13.2*cm),
-    Paragraph("Figure&nbsp;3. The same result as bars: the second probe (green) lifts &chi; onto the collective bound "
-    "(purple).",CAP)]
+    Paragraph("Figure&nbsp;3. The same result as bars: the SU(8) two-probe attack (green) lifts &chi; up onto the collective "
+    "bound (purple), which the SU(4) one-probe attack (grey) does not reach.",CAP)]
 hr=R["helstrom_reach"]
 hel=[["Target Q","Envelope 1/2+sqrt(Q(1-Q))","SU(4) F_AE @ Q","SU(8) F_AE"]]
 for k in hr:
@@ -258,7 +260,7 @@ for d in S:
     sw.append([d["channel"],f"{d['strength']}",f"{d['selected_qber']:.3f}",f"{d['selected_chi']:.3f}",
                f"{d['chi_pct_of_hQ']:.0f}%",f"{d['selected_F_AE']:.3f}",f"{d['n_feasible_of_128']}/128"])
 E+=[tbl(sw,[3.2*cm,1.7*cm,1.9*cm,1.9*cm,1.8*cm,1.6*cm,2.3*cm],fs=8.3),
-    Paragraph("Table&nbsp;4. Guided-sampling sweep. The sampler reaches 82&ndash;94% of h(Q) but overshoots the QBER budget, so "
+    Paragraph("Table&nbsp;4. Guided-sampling sweep. The sampler reaches 82 to 94% of h(Q) but overshoots the QBER budget, so "
     "few candidates land strictly at Q&le;0.11.",CAP)]
 E+=[Paragraph("Two things stand out here. The first is encouraging: the generator clearly sits in the high-information region, well "
     "above the one-probe gap, which is exactly where I wanted it to be. The second is a caveat. The strongest samples it returns "
